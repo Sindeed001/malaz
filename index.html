@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Answer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at top, #ffe3ec 0%, #ffb8cf 35%, #7b2ff7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #ffffff;
+      overflow: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 620px;
+      position: relative;
+    }
+
+    .card {
+      width: 100%;
+      min-height: 620px;
+      background: rgba(20, 15, 35, 0.55);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 30px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+      padding: 34px 24px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      animation: pop 0.45s ease;
+    }
+
+    .card.active {
+      display: flex;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .badge {
+      display: inline-block;
+      align-self: center;
+      margin-bottom: 20px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+
+    h1 {
+      font-size: 34px;
+      line-height: 1.08;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      font-size: 28px;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    p {
+      font-size: 17px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 20px;
+    }
+
+    .small {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.74);
+      margin-top: 16px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-top: 20px;
+      position: relative;
+      min-height: 120px;
+    }
+
+    button {
+      border: none;
+      outline: none;
+      border-radius: 18px;
+      padding: 15px 20px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary {
+      background: #ffffff;
+      color: #7b2ff7;
+      box-shadow: 0 12px 24px rgba(255, 255, 255, 0.18);
+    }
+
+    .secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .moving-btn {
+      position: relative;
+      z-index: 5;
+    }
+
+    /* Make the moving area show buttons side-by-side so "Nah" is visible */
+    #movingArea {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    #movingArea .primary {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    #movingArea .moving-btn {
+      flex: 0 0 auto;
+    }
+
+    .message-box {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      min-height: 210px;
+      text-align: left;
+      white-space: pre-line;
+      font-size: 17px;
+      line-height: 1.6;
+      color: #fff;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      width: calc(100% - 48px);
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.42);
+      color: white;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .heart {
+      position: fixed;
+      font-size: 18px;
+      opacity: 0.28;
+      animation: floatUp 8s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.35; }
+      100% { transform: translateY(-15vh) rotate(360deg); opacity: 0; }
+    }
+
+    .progress {
+      position: absolute;
+      top: 18px;
+      left: 24px;
+      right: 24px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .final-title {
+      font-size: 40px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 420px) {
+      .app, .card {
+        min-height: 590px;
+      }
+
+      h1 { font-size: 31px; }
+      h2 { font-size: 25px; }
+      p { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="progress"><span id="progressBar"></span></div>
+
+    <section class="card active" data-page="0">
+      <div class="badge">A tiny web game</div>
+      <h1>Sorryyy malaz 😅</h1>
+      <p>I know I took too long to decide.</p>
+      <p>But after thinking about it, I figured I’d rather be honest than keep wondering “what if?”</p>
+      <p>So yeah… welcome to this little game I made for you.</p>
+      <div class="btn-row">
+        <button class="primary" onclick="nextPage()">Start →</button>
+      </div>
+    </section>
+
+    <section class="card" data-page="1">
+      <div class="badge">Level 1</div>
+      <h2>Before we continue...</h2>
+      <p>do you like me?</p>
+      <div class="btn-row" id="movingArea">
+        <button class="primary" onclick="nextPage()">Hell yeah 😏</button>
+        <button class="secondary moving-btn" id="nahBtn">Nah</button>
+      </div>
+      <div class="toast" id="toast">Too late. You already opened the page 😌</div>
+    </section>
+
+    <section class="card" data-page="2">
+      <div class="badge">Level 2</div>
+      <h2>You clicked “Hell yeah” 😏</h2>
+      <p>That means you’re officially curious now.</p>
+      <p>A few weeks ago, you had the courage to be honest with me.</p>
+      <p>Now it’s my turn.</p>
+      <div class="btn-row">
+        <button class="primary" onclick="startTypingPage()">Continue →</button>
+      </div>
+    </section>
+
+    <section class="card" data-page="3">
+      <div class="badge">My real answer</div>
+      <h2>No more confusion.</h2>
+      <div class="message-box" id="typedMessage"></div>
+      <div class="btn-row">
+        <button class="primary" id="afterTypeBtn" onclick="nextPage()" style="display:none;">Next →</button>
+      </div>
+    </section>
+
+    <section class="card" data-page="4">
+      <div class="badge">Quick question</div>
+      <h2>What do you think?</h2>
+      <p>Choose carefully… or don’t. I already know your answer.</p>
+      <div class="choice-grid">
+        <button class="secondary" onclick="showGuess('yes')">Yes</button>
+        <button class="secondary" onclick="showGuess('no')">No</button>
+        <button class="secondary" onclick="showGuess('maybe')">Maybe</button>
+      </div>
+      <p class="small" id="guessText"></p>
+      <div class="btn-row" style="min-height:auto;">
+        <button class="primary" id="guessNext" onclick="nextPage()" style="display:none;">Reveal it →</button>
+      </div>
+    </section>
+
+    <section class="card" data-page="5">
+      <div class="badge">Unlocked</div>
+      <h1 class="final-title">Yes.</h1>
+      <p>I’m interested.</p>
+      <p>I like talking to you. I like your energy. I enjoy spending time with you.</p>
+      <p>The more I thought about you, the more I realized how much i fall on you.</p>
+      <p>let's just skip the talking stage and go that stage where  i can make you feel things you've never felt before?.</p>
+      <div class="btn-row">
+        <button class="primary" onclick="nextPage()">Final page →</button>
+      </div>
+    </section>
+
+    <section class="card" data-page="6">      <div class="badge">Almost there</div>
+      <h2>weirdoo</h2>
+      <p>i know that's weird asf
+        but i can be weird for you if you want me to be. I just want to make you happy and see where this goes. I know we haven't talked about it but i can feel that you like me too, and i just want to say that i like you malaz. I hope this game made you smile and feel good about yourself because that's all i want for you.
+      </p>
+      <p>The final page awaits.</p>
+      <div class="btn-row">
+        <button class="primary" onclick="nextPage()">Let's go →</button>
+      </div>
+    </section>
+
+    <section class="card" data-page="7">      <div class="badge">Game completed</div>
+      <h2>Congratulations 🎉</h2>
+      <p>You have successfully unlocked:</p>
+      <h1>My heart❤️</h1>
+      <p>So yeah, I’d like to see where this goes.</p>
+      <p class="small">take a screenshot and text me your reaction ❤️</p>
+      <div class="btn-row">
+        <button class="primary" onclick="window.location.href='sms:+19297826022'">Text me your reaction ❤️</button>
+        <button class="secondary" onclick="restartGame()">Restart game</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const cards = document.querySelectorAll('.card');
+    const progressBar = document.getElementById('progressBar');
+    const nahBtn = document.getElementById('nahBtn');
+    const toast = document.getElementById('toast');
+    const typedMessage = document.getElementById('typedMessage');
+    const afterTypeBtn = document.getElementById('afterTypeBtn');
+    const guessText = document.getElementById('guessText');
+    const guessNext = document.getElementById('guessNext');
+
+    let currentPage = 0;
+    let hasTyped = false;
+
+    const mainMessage = `Do you think we could create something meaningful together? Grow together, make beautiful memories, be there for each other through the ups and downs of life... and see where it leads us. Would you give me a chance to find out?`;
+
+    function updatePage() {
+      cards.forEach((card, index) => {
+        card.classList.toggle('active', index === currentPage);
+      });
+      const percent = (currentPage / (cards.length - 1)) * 100;
+      progressBar.style.width = percent + '%';
+    }
+
+    function nextPage() {
+      if (currentPage < cards.length - 1) {
+        currentPage++;
+        updatePage();
+      }
+    }
+
+    function restartGame() {
+      currentPage = 0;
+      hasTyped = false;
+      typedMessage.textContent = '';
+      afterTypeBtn.style.display = 'none';
+      guessText.textContent = '';
+      guessNext.style.display = 'none';
+      updatePage();
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1600);
+    }
+
+    function moveButton() {
+      const area = document.getElementById('movingArea');
+      const areaRect = area.getBoundingClientRect();
+      const btnRect = nahBtn.getBoundingClientRect();
+      const maxX = areaRect.width - btnRect.width;
+      const maxY = areaRect.height - btnRect.height;
+      const x = Math.max(0, Math.random() * maxX);
+      const y = Math.max(0, Math.random() * maxY);
+
+      nahBtn.style.position = 'absolute';
+      nahBtn.style.left = x + 'px';
+      nahBtn.style.top = y + 'px';
+      showToast('Nice try. That button is just decoration 😌');
+    }
+
+    nahBtn.addEventListener('mouseenter', moveButton);
+    nahBtn.addEventListener('touchstart', function(e) {
+      e.preventDefault();
+      moveButton();
+    });
+    nahBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      moveButton();
+    });
+
+    function startTypingPage() {
+      nextPage();
+      if (!hasTyped) {
+        typeText(mainMessage, 0);
+        hasTyped = true;
+      }
+    }
+
+    function typeText(text, index) {
+      if (index < text.length) {
+        typedMessage.textContent += text.charAt(index);
+        setTimeout(() => typeText(text, index + 1), 28);
+      } else {
+        afterTypeBtn.style.display = 'block';
+      }
+    }
+
+    function showGuess(choice) {
+      if (choice === 'yes') {
+        guessText.textContent = 'Good guess 👀';
+      } else if (choice === 'no') {
+        guessText.textContent = 'Bold answer… but nah, try again in your mind 😭';
+      } else {
+        guessText.textContent = 'Maybe? We don’t do mixed signals here 😌';
+      }
+      guessNext.style.display = 'block';
+    }
+
+    function createHearts() {
+      const hearts = ['❤️', '💜', '✨', '💕'];
+      for (let i = 0; i < 18; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDelay = Math.random() * 8 + 's';
+        heart.style.animationDuration = (6 + Math.random() * 5) + 's';
+        document.body.appendChild(heart);
+      }
+    }
+
+    createHearts();
+    updatePage();
+  </script>
+</body>
+</html>
