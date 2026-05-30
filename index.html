@@ -217,6 +217,15 @@
       overflow: hidden;
     }
 
+    audio#bgAudio {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
     .progress span {
       display: block;
       height: 100%;
@@ -245,6 +254,7 @@
 <body>
   <div class="app">
     <div class="progress"><span id="progressBar"></span></div>
+    <audio id="bgAudio" src="nasini-el-donya.mp3" preload="auto" loop></audio>
 
     <section class="card active" data-page="0">
       <div class="badge">A tiny web game</div>
@@ -331,7 +341,7 @@
       <p>You have successfully unlocked:</p>
       <h1>My heart❤️</h1>
       <p>So yeah, I’d like to see where this goes.</p>
-      <p class="small">take a screenshot and text me your reaction ❤️</p>
+      <p class="small">take a screenshot</p>
       <div class="btn-row">
         <button class="primary" onclick="window.location.href='sms:+19297826022'">Text me your reaction ❤️</button>
         <button class="secondary" onclick="restartGame()">Restart game</button>
@@ -342,6 +352,7 @@
   <script>
     const cards = document.querySelectorAll('.card');
     const progressBar = document.getElementById('progressBar');
+    const bgAudio = document.getElementById('bgAudio');
     const nahBtn = document.getElementById('nahBtn');
     const toast = document.getElementById('toast');
     const typedMessage = document.getElementById('typedMessage');
@@ -351,6 +362,7 @@
 
     let currentPage = 0;
     let hasTyped = false;
+    let musicStarted = false;
 
     const mainMessage = `Do you think we could create something meaningful together? Grow together, make beautiful memories, be there for each other through the ups and downs of life... and see where it leads us. Would you give me a chance to find out?`;
 
@@ -363,11 +375,29 @@
     }
 
     function nextPage() {
+      if (!musicStarted) {
+        startBackgroundMusic();
+      }
       if (currentPage < cards.length - 1) {
         currentPage++;
         updatePage();
       }
     }
+
+    function startBackgroundMusic() {
+      if (!musicStarted && bgAudio) {
+        musicStarted = true;
+        bgAudio.play().catch(() => {
+          // Browser may block autoplay; this still counts as user interaction.
+        });
+      }
+    }
+
+    document.addEventListener('click', function() {
+      if (!musicStarted) {
+        startBackgroundMusic();
+      }
+    }, { once: true });
 
     function restartGame() {
       currentPage = 0;
